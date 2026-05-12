@@ -1,30 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Azure DevOps Project Dashboard — Kalikota Aashrith</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0f0f13;
-      font-family: sans-serif;
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0f172a;--surface:#1e293b;--surface2:#263247;--border:#334155;
+      --text:#f1f5f9;--muted:#94a3b8;
+      --green:#22c55e;--green-bg:rgba(34,197,94,.12);--green-border:rgba(34,197,94,.35);
+      --blue:#38bdf8;--blue-bg:rgba(56,189,248,.12);
+      --amber:#f59e0b;--amber-bg:rgba(245,158,11,.12);
+      --purple:#a78bfa;--purple-bg:rgba(167,139,250,.12);
+      --teal:#2dd4bf;--teal-bg:rgba(45,212,191,.12);
     }
-    .container {
-      text-align: center;
-      padding: 3rem 4rem;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 20px;
-      background: rgba(255,255,255,0.03);
-    }
-    h1 { font-size: 3rem; font-weight: 700; color: #ffffff; }
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding:2rem 1.5rem;line-height:1.6}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}
+    @keyframes flow{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+    @keyframes fillBar{from{width:0}to{width:var(--w)}}
+    .f1{animation:fadeUp .6s ease both}
+    .f2{animation:fadeUp .6s .08s ease both}
+    .f3{animation:fadeUp .6s .16s ease both}
+    .f4{animation:fadeUp .6s .24s ease both}
+    .f5{animation:fadeUp .6s .32s ease both}
+    .f6{animation:fadeUp .6s .4s ease both}
+    .dot{width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+    .wrap{max-width:960px;margin:0 auto}
+    .hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1.25rem}
+    .av{width:58px;height:58px;border-radius:50%;background:var(--blue-bg);border:1.5px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500;color:var(--blue);flex-shrink:0}
+    .hn{font-size:20px;font-weight:500}
+    .hs{font-size:13px;color:var(--muted);margin-top:3px}
+    .brow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+    .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 10px;border-radius:999px}
+    .bg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+    .bb{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(56,189,248,.3)}
+    .bp{background:rgba(148,163,184,.08);color:var(--muted);border:1px solid var(--border)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+    .mc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem}
+    .ml{font-size:12px;color:var(--muted);margin-bottom:5px}
+    .mv{font-size:28px;font-weight:500}
+    .ms{font-size:11px;color:var(--green);margin-top:4px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+    .st{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem}
+    .pipeline{display:flex;align-items:center;overflow-x:auto;padding-bottom:4px}
+    .stage{flex:1;min-width:108px}
+    .sb{border:1px solid var(--green-border);border-radius:12px;padding:.875rem;background:var(--green-bg);transition:transform .2s;cursor:default}
+    .sb:hover{transform:translateY(-3px)}
+    .sn{font-size:10px;color:var(--green);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+    .sm{font-size:13px;font-weight:500;color:var(--green)}
+    .st2{font-size:11px;color:var(--green);margin-top:2px;opacity:.65}
+    .ss{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:7px;background:rgba(0,0,0,.2);color:var(--green)}
+    .conn{display:flex;align-items:center;padding:0 5px;flex-shrink:0}
+    .cline{height:2px;width:28px;background:var(--green-border);border-radius:1px;position:relative;overflow:hidden}
+    .cline::after{content:'';position:absolute;top:0;left:0;height:100%;width:40%;background:var(--green);opacity:.7;animation:flow 1.3s linear infinite}
+    .carr{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--green)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .pi{margin-bottom:.8rem}
+    .pi:last-child{margin-bottom:0}
+    .ph{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+    .pl{font-weight:500}
+    .pp{color:var(--muted)}
+    .pb{height:5px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden}
+    .pf{height:100%;border-radius:999px;background:var(--green);animation:fillBar .9s ease both}
+    .tli{display:flex;gap:11px;margin-bottom:.875rem}
+    .tli:last-child{margin-bottom:0}
+    .tll{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+    .tld{width:9px;height:9px;border-radius:50%;background:var(--green);margin-top:3px;flex-shrink:0}
+    .tlv{width:1px;flex:1;background:var(--border);margin-top:3px}
+    .tli:last-child .tlv{display:none}
+    .tlt{font-size:13px;font-weight:500}
+    .tls{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.4}
+    .tltag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;margin-top:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+    .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+    .tc{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.875rem .75rem;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;transition:border-color .2s,transform .2s;cursor:default}
+    .tc:hover{border-color:var(--blue);transform:translateY(-3px)}
+    .ticon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px}
+    .tn{font-size:13px;font-weight:500}
+    .td{font-size:11px;color:var(--muted);line-height:1.3}
+    .foot{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}
+    .foot span{color:var(--text);font-weight:500}
+    @media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.brow{justify-content:center}}
   </style>
 </head>
 <body>
-  <div class="container"><h1>Hello World</h1></div>
+<div class="wrap">
+
+  <div class="hero f1">
+    <div class="av">KA</div>
+    <div style="flex:1">
+      <div class="hn">Kalikota Aashrith</div>
+      <div class="hs">ID: 2473999 &nbsp;·&nbsp; Cognizant CDPInterns &nbsp;·&nbsp; Azure DevOps end-to-end project</div>
+      <div class="brow">
+        <span class="badge bg"><span class="dot"></span>&nbsp;Live at 20.236.192.56</span>
+        <span class="badge bb"><i class="ti ti-check"></i>&nbsp;AKS deployed</span>
+        <span class="badge bb"><i class="ti ti-player-play"></i>&nbsp;Pipeline complete</span>
+        <span class="badge bp"><i class="ti ti-layout-kanban"></i>&nbsp;Boards active</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics f2">
+    <div class="mc"><div class="ml">Azure resources</div><div class="mv" style="color:var(--blue)">11</div><div class="ms">all provisioned</div></div>
+    <div class="mc"><div class="ml">K8s pods</div><div class="mv" style="color:var(--green)">2</div><div class="ms">running · Ready</div></div>
+    <div class="mc"><div class="ml">Pipeline stages</div><div class="mv" style="color:var(--purple)">5</div><div class="ms">all green</div></div>
+    <div class="mc"><div class="ml">Image tag</div><div class="mv" style="color:var(--teal)">v1</div><div class="ms">pushed to ACR</div></div>
+  </div>
+
+  <div class="card f3">
+    <div class="st">CI/CD pipeline — all stages complete</div>
+    <div class="pipeline">
+      <div class="stage"><div class="sb"><div class="sn">Stage 1</div><div class="sm">Source code</div><div class="st2">Azure Repos · Git</div><span class="ss"><i class="ti ti-check" style="font-size:11px"></i>&nbsp;done</span></div></div>
+      <div class="conn"><div class="cline"></div><div class="carr"></div></div>
+      <div class="stage"><div class="sb"><div class="sn">Stage 2</div><div class="sm">Docker build</div><div class="st2">nginx:alpine</div><span class="ss"><i class="ti ti-check" style="font-size:11px"></i>&nbsp;done</span></div></div>
+      <div class="conn"><div class="cline"></div><div class="carr"></div></div>
+      <div class="stage"><div class="sb"><div class="sn">Stage 3</div><div class="sm">Push to ACR</div><div class="st2">myacr162</div><span class="ss"><i class="ti ti-check" style="font-size:11px"></i>&nbsp;done</span></div></div>
+      <div class="conn"><div class="cline"></div><div class="carr"></div></div>
+      <div class="stage"><div class="sb"><div class="sn">Stage 4</div><div class="sm">Deploy to AKS</div><div class="st2">kubectl · K8s 1.34</div><span class="ss"><i class="ti ti-check" style="font-size:11px"></i>&nbsp;done</span></div></div>
+      <div class="conn"><div class="cline"></div><div class="carr"></div></div>
+      <div class="stage"><div class="sb"><div class="sn">Stage 5</div><div class="sm">App live</div><div class="st2">LoadBalancer · 80</div><span class="ss"><i class="ti ti-check" style="font-size:11px"></i>&nbsp;live</span></div></div>
+    </div>
+  </div>
+
+  <div class="two f4">
+    <div class="card" style="margin-bottom:0">
+      <div class="st">Project completion</div>
+      <div class="pi"><div class="ph"><span class="pl">Infrastructure</span><span class="pp">100%</span></div><div class="pb"><div class="pf" style="--w:100%;width:100%"></div></div></div>
+      <div class="pi"><div class="ph"><span class="pl">Containerization</span><span class="pp">100%</span></div><div class="pb"><div class="pf" style="--w:100%;width:100%"></div></div></div>
+      <div class="pi"><div class="ph"><span class="pl">AKS deployment</span><span class="pp">100%</span></div><div class="pb"><div class="pf" style="--w:100%;width:100%"></div></div></div>
+      <div class="pi"><div class="ph"><span class="pl">CI/CD pipeline</span><span class="pp">100%</span></div><div class="pb"><div class="pf" style="--w:100%;width:100%"></div></div></div>
+      <div class="pi"><div class="ph"><span class="pl">Azure Boards</span><span class="pp">100%</span></div><div class="pb"><div class="pf" style="--w:100%;width:100%"></div></div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="st">Milestones</div>
+      <div class="tli"><div class="tll"><div class="tld"></div><div class="tlv"></div></div><div><div class="tlt">Storage + VNet + VM</div><div class="tls">Infrastructure with policy workarounds</div><span class="tltag">complete</span></div></div>
+      <div class="tli"><div class="tll"><div class="tld"></div><div class="tlv"></div></div><div><div class="tlt">Docker image pushed</div><div class="tls">hello-world:v1 in myacr162</div><span class="tltag">complete</span></div></div>
+      <div class="tli"><div class="tll"><div class="tld"></div><div class="tlv"></div></div><div><div class="tlt">AKS live</div><div class="tls">2 pods · 20.236.192.56</div><span class="tltag">complete</span></div></div>
+      <div class="tli"><div class="tll"><div class="tld"></div><div class="tlv"></div></div><div><div class="tlt">CI/CD pipeline</div><div class="tls">Build + Deploy both green</div><span class="tltag">complete</span></div></div>
+      <div class="tli"><div class="tll"><div class="tld"></div></div><div><div class="tlt">Boards auto-assign</div><div class="tls">User Stories auto-assigned on create</div><span class="tltag">complete</span></div></div>
+    </div>
+  </div>
+
+  <div class="card f5">
+    <div class="st">Tools used throughout the project</div>
+    <div class="tools">
+      <div class="tc"><div class="ticon" style="background:var(--blue-bg)"><i class="ti ti-brand-azure" style="color:var(--blue)"></i></div><div class="tn">Azure CLI</div><div class="td">Resource provisioning</div></div>
+      <div class="tc"><div class="ticon" style="background:rgba(148,163,184,.1)"><i class="ti ti-brand-docker" style="color:var(--muted)"></i></div><div class="tn">Docker</div><div class="td">Build &amp; push</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--blue-bg)"><i class="ti ti-topology-star-3" style="color:var(--blue)"></i></div><div class="tn">Kubernetes</div><div class="td">2-replica deploy</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--green-bg)"><i class="ti ti-server" style="color:var(--green)"></i></div><div class="tn">ACR</div><div class="td">Image registry</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--amber-bg)"><i class="ti ti-git-branch" style="color:var(--amber)"></i></div><div class="tn">Azure Repos</div><div class="td">Source control</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--blue-bg)"><i class="ti ti-repeat" style="color:var(--blue)"></i></div><div class="tn">Pipelines</div><div class="td">CI/CD automation</div></div>
+      <div class="tc"><div class="ticon" style="background:rgba(148,163,184,.1)"><i class="ti ti-layout-kanban" style="color:var(--muted)"></i></div><div class="tn">Boards</div><div class="td">Auto-assign rule</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--green-bg)"><i class="ti ti-database" style="color:var(--green)"></i></div><div class="tn">Storage</div><div class="td">Blob · 30d retain</div></div>
+      <div class="tc"><div class="ticon" style="background:rgba(148,163,184,.1)"><i class="ti ti-network" style="color:var(--muted)"></i></div><div class="tn">VNet + NSG</div><div class="td">3 subnets · IP rules</div></div>
+      <div class="tc"><div class="ticon" style="background:var(--amber-bg)"><i class="ti ti-terminal-2" style="color:var(--amber)"></i></div><div class="tn">Linux VM</div><div class="td">Ubuntu 22.04 · B2ms</div></div>
+    </div>
+  </div>
+
+  <div class="foot f6">
+    <div><i class="ti ti-map-pin" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>RG: <span>CDPInterns-2473999-RG</span> &nbsp;·&nbsp; Region: <span>Central US</span> &nbsp;·&nbsp; Sub: <span>Azure Enterprise</span></div>
+    <div style="display:flex;align-items:center;gap:7px"><span class="dot"></span><span style="color:var(--green);font-weight:500;font-size:12px">All systems live</span><span style="font-size:12px;color:var(--muted)">http://20.236.192.56</span></div>
+  </div>
+
+</div>
 </body>
 </html>
